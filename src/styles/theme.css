@@ -6,10 +6,14 @@
   --text: #1f2328;
   --muted: #59636e;
   --border: #d0d7de;
+  --border-subtle: #d8dee4;
   --link: #0969da;
   --action: #1a7f37;
   --selected: #ddf4ff;
   --hover: #eaeef2;
+  --tag-bg: #ddf4ff;
+  --tag-text: #0550ae;
+  --code-bg: #f6f8fa;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -18,8 +22,12 @@
   --text: #e6edf3;
   --muted: #8d96a0;
   --border: #30363d;
+  --border-subtle: #21262d;
   --link: #58a6ff;
   --action: #238636;
   --selected: #1c3550;
   --hover: #21262d;
+  --tag-bg: #1c3550;
+  --tag-text: #79c0ff;
+  --code-bg: #161b22;
 }

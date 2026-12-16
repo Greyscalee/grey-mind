@@ -7,7 +7,20 @@ import { NoteView } from '../../notes/note.model';
   template: `
     <div class="sidebar-inner">
       <div class="sidebar-top">
-        <span class="wordmark">Grey<span>Mind</span></span>
+        <span class="brand-lockup">
+          <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor" />
+            <path
+              d="M15.3 8.7A4.6 4.6 0 1 0 16.6 12H12.6"
+              fill="none"
+              stroke="var(--panel)"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="wordmark">GreyMind</span>
+          <span class="version-badge">v0.1</span>
+        </span>
         <button
           type="button"
           class="mobile-close icon-button"
@@ -19,11 +32,10 @@ import { NoteView } from '../../notes/note.model';
       </div>
 
       <button type="button" class="new-note" (click)="createNote.emit()">
-        ＋ <span>New note</span>
+        <span aria-hidden="true">＋</span><span>New note</span>
       </button>
 
       <nav aria-label="Notes navigation" class="navigation">
-        <p class="nav-heading">LIBRARY</p>
         @for (item of views; track item.id) {
           <button
             type="button"
@@ -34,7 +46,7 @@ import { NoteView } from '../../notes/note.model';
             <span aria-hidden="true">{{ item.icon }}</span><span>{{ item.label }}</span>
           </button>
         }
-        <p class="nav-heading folders-heading">FOLDERS</p>
+        <h2 class="nav-heading folders-heading">Folders</h2>
         <button
           type="button"
           class="nav-item"
@@ -59,6 +71,36 @@ import { NoteView } from '../../notes/note.model';
         >
           <span aria-hidden="true">#</span><span>Angular</span>
         </button>
+        <button
+          type="button"
+          class="nav-item"
+          [class.active]="view() === 'databases'"
+          (click)="selectView.emit('databases')"
+        >
+          <span aria-hidden="true">▱</span><span>Databases</span>
+        </button>
+        <button
+          type="button"
+          class="nav-item"
+          [class.active]="view() === 'reading'"
+          (click)="selectView.emit('reading')"
+        >
+          <span aria-hidden="true">▱</span><span>Reading</span>
+        </button>
+        <h2 class="nav-heading tags-heading">Tags</h2>
+        <div class="sidebar-tags" aria-label="Filter by tag">
+          @for (tag of tags(); track tag) {
+            <button
+              type="button"
+              class="tag-chip"
+              [class.active]="activeTag() === tag"
+              [attr.aria-pressed]="activeTag() === tag"
+              (click)="selectTag.emit(tag)"
+            >
+              # {{ tag }}
+            </button>
+          }
+        </div>
       </nav>
 
       <div class="sidebar-footer">
@@ -75,7 +117,10 @@ import { NoteView } from '../../notes/note.model';
 export class Sidebar {
   readonly view = input.required<NoteView>();
   readonly theme = input.required<ThemePreference>();
+  readonly tags = input.required<string[]>();
+  readonly activeTag = input<string | null>(null);
   readonly selectView = output<NoteView>();
+  readonly selectTag = output<string>();
   readonly createNote = output<void>();
   readonly themeChange = output<ThemePreference>();
   readonly closeNavigation = output<void>();

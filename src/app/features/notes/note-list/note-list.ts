@@ -9,6 +9,8 @@ const viewNames: Record<NoteView, string> = {
   programming: 'Programming',
   rust: 'Rust',
   angular: 'Angular',
+  databases: 'Databases',
+  reading: 'Reading',
 };
 
 @Component({
@@ -25,12 +27,19 @@ const viewNames: Record<NoteView, string> = {
         ☰
       </button>
       <div>
-        <p class="eyebrow">NOTES</p>
         <h1>{{ title }}</h1>
         <p class="muted small">
           {{ notes().length }} {{ notes().length === 1 ? 'note' : 'notes' }}
         </p>
       </div>
+      <button
+        type="button"
+        class="sort-button"
+        [attr.aria-label]="sort() === 'edited' ? 'Sort by title' : 'Sort by last edited'"
+        (click)="toggleSort.emit()"
+      >
+        {{ sort() === 'edited' ? 'Last edited' : 'Title A–Z' }} <span aria-hidden="true">⌄</span>
+      </button>
       <button
         type="button"
         class="mobile-new icon-button"
@@ -51,7 +60,12 @@ const viewNames: Record<NoteView, string> = {
             [attr.aria-current]="note.id === selectedId() ? 'true' : null"
             (click)="selectNote.emit(note.id)"
           >
-            <span class="row-title">{{ note.title || 'Untitled note' }}</span>
+            <span class="row-title"
+              >{{ note.title || 'Untitled note' }}
+              @if (note.favorite) {
+                <span class="row-star" aria-label="Favorite">★</span>
+              }
+            </span>
             <span class="row-excerpt">{{ excerpt(note) }}</span>
             <span class="row-date">{{ note.editedAt | date: 'MMM d, y' }}</span>
           </button>
@@ -70,12 +84,15 @@ export class NoteList {
   readonly notes = input.required<Note[]>();
   readonly view = input.required<NoteView>();
   readonly selectedId = input<string | null>(null);
+  readonly activeTag = input<string | null>(null);
+  readonly sort = input<'edited' | 'title'>('edited');
   readonly selectNote = output<string>();
+  readonly toggleSort = output<void>();
   readonly openNavigation = output<void>();
   readonly createNote = output<void>();
 
   get title(): string {
-    return viewNames[this.view()];
+    return this.activeTag() ? `# ${this.activeTag()}` : viewNames[this.view()];
   }
 
   excerpt(note: Note): string {

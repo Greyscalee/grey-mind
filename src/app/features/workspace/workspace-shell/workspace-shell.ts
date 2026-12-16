@@ -17,7 +17,10 @@ type MobilePanel = 'navigation' | 'list' | 'editor';
         <app-sidebar
           [view]="notes.view()"
           [theme]="theme.preference()"
+          [tags]="notes.tags()"
+          [activeTag]="notes.tagFilter()"
           (selectView)="selectView($event)"
+          (selectTag)="selectTag($event)"
           (createNote)="newNote()"
           (themeChange)="setTheme($event)"
           (closeNavigation)="mobilePanel.set('list')"
@@ -28,7 +31,10 @@ type MobilePanel = 'navigation' | 'list' | 'editor';
           [notes]="notes.visibleNotes()"
           [view]="notes.view()"
           [selectedId]="notes.selectedId()"
+          [activeTag]="notes.tagFilter()"
+          [sort]="notes.sort()"
           (selectNote)="selectNote($event)"
+          (toggleSort)="notes.toggleSort()"
           (openNavigation)="mobilePanel.set('navigation')"
           (createNote)="newNote()"
         />
@@ -37,6 +43,7 @@ type MobilePanel = 'navigation' | 'list' | 'editor';
         <app-editor
           [note]="notes.selectedNote()"
           (noteChange)="updateNote($event)"
+          (toggleFavorite)="notes.toggleFavorite($event)"
           (back)="mobilePanel.set('list')"
         />
       </section>
@@ -51,6 +58,11 @@ export class Workspace {
 
   selectView(view: NoteView): void {
     this.notes.selectView(view);
+    this.mobilePanel.set('list');
+  }
+
+  selectTag(tag: string): void {
+    this.notes.selectTag(tag);
     this.mobilePanel.set('list');
   }
 
