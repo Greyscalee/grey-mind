@@ -4,7 +4,8 @@ export const routes: Routes = [
   {
     path: '',
     title: 'GreyMind',
-    loadComponent: () => import('./welcome').then((m) => m.Welcome),
+    loadComponent: () =>
+      import('./features/workspace/workspace-shell/workspace-shell').then((m) => m.Workspace),
   },
   { path: '**', redirectTo: '' },
 ];
