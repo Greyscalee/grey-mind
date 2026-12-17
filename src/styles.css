@@ -341,6 +341,18 @@ button {
   margin: 0;
   font-weight: 650;
 }
+.state-action {
+  margin-top: 10px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 600;
+}
+.state-action:hover {
+  background: var(--hover);
+}
 
 .editor-toolbar {
   display: flex;

@@ -19,6 +19,7 @@ type MobilePanel = 'navigation' | 'list' | 'editor';
           [theme]="theme.preference()"
           [tags]="notes.tags()"
           [activeTag]="notes.tagFilter()"
+          [canCreate]="notes.loadState() === 'ready'"
           (selectView)="selectView($event)"
           (selectTag)="selectTag($event)"
           (createNote)="newNote()"
@@ -33,7 +34,10 @@ type MobilePanel = 'navigation' | 'list' | 'editor';
           [selectedId]="notes.selectedId()"
           [activeTag]="notes.tagFilter()"
           [sort]="notes.sort()"
+          [loadState]="notes.loadState()"
+          [totalNotes]="notes.notes().length"
           (selectNote)="selectNote($event)"
+          (retryLoad)="notes.load()"
           (toggleSort)="notes.toggleSort()"
           (openNavigation)="mobilePanel.set('navigation')"
           (createNote)="newNote()"
@@ -72,6 +76,7 @@ export class Workspace {
   }
 
   newNote(): void {
+    if (this.notes.loadState() !== 'ready') return;
     this.notes.newNote();
     this.mobilePanel.set('editor');
     setTimeout(() => this.editor?.focusTitle());

@@ -31,7 +31,7 @@ import { NoteView } from '../../notes/note.model';
         </button>
       </div>
 
-      <button type="button" class="new-note" (click)="createNote.emit()">
+      <button type="button" class="new-note" [disabled]="!canCreate()" (click)="createNote.emit()">
         <span aria-hidden="true">＋</span><span>New note</span>
       </button>
 
@@ -119,6 +119,7 @@ export class Sidebar {
   readonly theme = input.required<ThemePreference>();
   readonly tags = input.required<string[]>();
   readonly activeTag = input<string | null>(null);
+  readonly canCreate = input(true);
   readonly selectView = output<NoteView>();
   readonly selectTag = output<string>();
   readonly createNote = output<void>();

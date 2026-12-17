@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { Note, NoteView } from '../note.model';
+import type { NotesLoadState } from '../notes.store';
 
 const viewNames: Record<NoteView, string> = {
   all: 'All Notes',
@@ -44,38 +45,58 @@ const viewNames: Record<NoteView, string> = {
         type="button"
         class="mobile-new icon-button"
         aria-label="New note"
+        [disabled]="loadState() !== 'ready'"
         (click)="createNote.emit()"
       >
         ＋
       </button>
     </div>
 
-    <div class="note-rows" role="list" aria-label="Notes">
-      @for (note of notes(); track note.id) {
-        <div role="listitem">
-          <button
-            type="button"
-            class="note-row"
-            [class.selected]="note.id === selectedId()"
-            [attr.aria-current]="note.id === selectedId() ? 'true' : null"
-            (click)="selectNote.emit(note.id)"
-          >
-            <span class="row-title"
-              >{{ note.title || 'Untitled note' }}
-              @if (note.favorite) {
-                <span class="row-star" aria-label="Favorite">★</span>
-              }
-            </span>
-            <span class="row-excerpt">{{ excerpt(note) }}</span>
-            <span class="row-date">{{ note.editedAt | date: 'MMM d, y' }}</span>
-          </button>
+    <div class="note-rows" role="list" aria-label="Notes" aria-live="polite">
+      @if (loadState() === 'loading') {
+        <div class="empty-list" role="status"><p>Loading notes…</p></div>
+      } @else if (loadState() === 'error') {
+        <div class="empty-list" role="alert">
+          <p>Couldn’t load notes</p>
+          <span class="muted small">Check that browser storage is available, then try again.</span>
+          <button type="button" class="state-action" (click)="retryLoad.emit()">Retry</button>
         </div>
-      } @empty {
+      } @else if (totalNotes() === 0) {
         <div class="empty-list">
           <span aria-hidden="true">◇</span>
-          <p>No notes here yet</p>
-          <span class="muted small">Choose another view or create a note.</span>
+          <p>Create your first note</p>
+          <span class="muted small">Your notes will appear here.</span>
+          <button type="button" class="state-action" (click)="createNote.emit()">
+            Create your first note
+          </button>
         </div>
+      } @else {
+        @for (note of notes(); track note.id) {
+          <div role="listitem">
+            <button
+              type="button"
+              class="note-row"
+              [class.selected]="note.id === selectedId()"
+              [attr.aria-current]="note.id === selectedId() ? 'true' : null"
+              (click)="selectNote.emit(note.id)"
+            >
+              <span class="row-title"
+                >{{ note.title || 'Untitled note' }}
+                @if (note.favorite) {
+                  <span class="row-star" aria-label="Favorite">★</span>
+                }
+              </span>
+              <span class="row-excerpt">{{ excerpt(note) }}</span>
+              <span class="row-date">{{ note.editedAt | date: 'MMM d, y' }}</span>
+            </button>
+          </div>
+        } @empty {
+          <div class="empty-list">
+            <span aria-hidden="true">◇</span>
+            <p>No notes here yet</p>
+            <span class="muted small">Choose another view or create a note.</span>
+          </div>
+        }
       }
     </div>
   `,
@@ -86,7 +107,10 @@ export class NoteList {
   readonly selectedId = input<string | null>(null);
   readonly activeTag = input<string | null>(null);
   readonly sort = input<'edited' | 'title'>('edited');
+  readonly loadState = input.required<NotesLoadState>();
+  readonly totalNotes = input.required<number>();
   readonly selectNote = output<string>();
+  readonly retryLoad = output<void>();
   readonly toggleSort = output<void>();
   readonly openNavigation = output<void>();
   readonly createNote = output<void>();

@@ -1,6 +1,6 @@
 # GreyMind
 
-GreyMind v0.1 is a client-side personal knowledge base for Markdown learning notes. The Phase 2 workspace has a sidebar, note list, and editor with Write and Preview modes. The example notes and edits stay in memory for the current session. Only the System, Light, or Dark theme preference is stored in this browser.
+GreyMind v0.1 is a client-side personal knowledge base for Markdown learning notes. The workspace has a sidebar, note list, and editor with Write and Preview modes. Phase 3 Step 1 adds a local IndexedDB notes table and loads notes through Dexie. Creating and editing notes still makes session drafts until autosave is added in the next step. The System, Light, or Dark theme preference is stored in this browser.
 
 ## Requirements
 
@@ -28,6 +28,6 @@ pnpm format:check
 
 ## Workspace
 
-The default view opens the Rust folder with **Understanding Rust Ownership** selected. Select a note or folder to explore the sample content. **New note** creates a blank session draft. Write supports Markdown, and Preview renders headings, lists, links, and fenced code blocks. On narrow screens, use the menu button to open navigation and **Notes** to return from the editor to the list.
+The app loads notes from IndexedDB on startup. An empty database shows **Create your first note**. A failed read shows **Retry**. **New note** creates a blank session draft. Write supports Markdown, and Preview renders headings, lists, links, and fenced code blocks. On narrow screens, use the menu button to open navigation and **Notes** to return from the editor to the list.
 
-Refreshing the page resets notes and drafts. Persistent note storage, autosave, and backup are planned for a later phase.
+Until autosave is implemented, new notes and edits are not written to IndexedDB and disappear on refresh. The repository already exposes a write method for the next step. Backup remains a later phase.
