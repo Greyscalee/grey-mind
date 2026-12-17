@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, ElementRef, input, output, signal, ViewChild } from '@angular/core';
 import { renderMarkdown } from '../../../shared/markdown/markdown';
 import { Note } from '../note.model';
+import type { NoteSaveStatus } from '../notes.store';
 
 @Component({
   selector: 'app-editor',
@@ -20,7 +21,20 @@ import { Note } from '../note.model';
             }
             {{ current.folder }}</span
           >
-          <span class="session-status">Session draft</span>
+          <span class="session-status" [class.save-error]="saveStatus() === 'error'" role="status">
+            @if (saveStatus() === 'saving') {
+              Saving…
+            } @else if (saveStatus() === 'error') {
+              Couldn’t save
+            } @else {
+              Saved
+            }
+          </span>
+          @if (saveStatus() === 'error') {
+            <button type="button" class="save-retry" (click)="retrySave.emit(current.id)">
+              Retry
+            </button>
+          }
           <button
             type="button"
             class="favorite-button icon-button"
@@ -122,12 +136,14 @@ import { Note } from '../note.model';
 })
 export class Editor {
   readonly note = input<Note | null>(null);
+  readonly saveStatus = input<NoteSaveStatus>('saved');
   readonly noteChange = output<{
     id: string;
     changes: Partial<Pick<Note, 'title' | 'content' | 'tags'>>;
   }>();
   readonly back = output<void>();
   readonly toggleFavorite = output<string>();
+  readonly retrySave = output<string>();
   readonly mode = signal<'write' | 'preview'>('preview');
   readonly tagDraft = signal('');
   readonly preview = computed(() => renderMarkdown(this.note()?.content ?? ''));

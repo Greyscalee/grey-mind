@@ -46,11 +46,34 @@ type MobilePanel = 'navigation' | 'list' | 'editor';
       <section class="editor-panel" aria-label="Note editor">
         <app-editor
           [note]="notes.selectedNote()"
+          [saveStatus]="notes.saveStatus(notes.selectedId() ?? '')"
           (noteChange)="updateNote($event)"
           (toggleFavorite)="notes.toggleFavorite($event)"
+          (retrySave)="notes.retrySave($event)"
           (back)="mobilePanel.set('list')"
         />
       </section>
+      <div class="save-notifications" aria-label="Save notifications">
+        @for (notification of notes.notifications(); track notification.noteId) {
+          <div
+            class="save-notification"
+            [class.failed]="notification.type === 'error'"
+            [attr.role]="notification.type === 'error' ? 'alert' : 'status'"
+          >
+            <span class="notification-title">{{ notification.title }}</span>
+            <span>{{ notification.type === 'error' ? 'Couldn’t save' : 'Saved' }}</span>
+            @if (notification.type === 'error') {
+              <button
+                type="button"
+                [disabled]="notes.saveStatus(notification.noteId) === 'saving'"
+                (click)="notes.retrySave(notification.noteId)"
+              >
+                Retry
+              </button>
+            }
+          </div>
+        }
+      </div>
     </main>
   `,
 })

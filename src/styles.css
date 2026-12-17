@@ -378,6 +378,61 @@ button {
   white-space: nowrap;
   font-size: 12px;
 }
+.session-status.save-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+.save-retry,
+.save-notification button {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.save-retry:hover,
+.save-notification button:hover {
+  background: var(--hover);
+}
+.save-notifications {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10;
+  display: grid;
+  gap: 8px;
+  width: min(340px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.save-notification {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  color: var(--text);
+  pointer-events: auto;
+}
+.save-notification.failed {
+  border-color: var(--danger);
+}
+.save-notification .notification-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.save-notification.failed > span:nth-child(2) {
+  color: var(--danger);
+}
 .favorite-button {
   width: 32px;
   height: 32px;

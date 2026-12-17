@@ -1,6 +1,6 @@
 # GreyMind
 
-GreyMind v0.1 is a client-side personal knowledge base for Markdown learning notes. The workspace has a sidebar, note list, and editor with Write and Preview modes. Phase 3 Step 1 adds a local IndexedDB notes table and loads notes through Dexie. Creating and editing notes still makes session drafts until autosave is added in the next step. The System, Light, or Dark theme preference is stored in this browser.
+GreyMind v0.1 is a client-side personal knowledge base for Markdown learning notes. The workspace has a sidebar, note list, and editor with Write and Preview modes. Notes are stored locally in IndexedDB through Dexie. The System, Light, or Dark theme preference is stored in this browser.
 
 ## Requirements
 
@@ -28,6 +28,6 @@ pnpm format:check
 
 ## Workspace
 
-The app loads notes from IndexedDB on startup. An empty database shows **Create your first note**. A failed read shows **Retry**. **New note** creates a blank session draft. Write supports Markdown, and Preview renders headings, lists, links, and fenced code blocks. On narrow screens, use the menu button to open navigation and **Notes** to return from the editor to the list.
+The app loads notes from IndexedDB on startup. An empty database shows **Create your first note**. A failed read shows **Retry**. **New note** creates a blank note and saves it immediately. Title, Markdown, tags, and favorite changes save automatically after a short pause; switching notes also flushes pending changes. The editor shows Saving…, Saved, or Couldn’t save, and failed notes have a Retry action. Write supports Markdown, and Preview renders headings, lists, links, and fenced code blocks. On narrow screens, use the menu button to open navigation and **Notes** to return from the editor to the list.
 
-Until autosave is implemented, new notes and edits are not written to IndexedDB and disappear on refresh. The repository already exposes a write method for the next step. Backup remains a later phase.
+Save success and failure notifications name the affected note. Failed saves remain visible until that note saves successfully. Notes are local to this browser; backup remains a later phase.
